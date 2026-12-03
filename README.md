@@ -35,5 +35,8 @@ This is a simple medical appointment application for reserving appointments with
 | **Appointment** | `id`, `doctor_id`, `patient_id`, `start_time`, `end_time`, `status` (`booked` / `cancelled`), `cancel_reason`, `cancelled_at`, `created_at`, `updated_at` | One booked 30-minute slot. Cancelling sets the status to `cancelled` and keeps the row, which frees the slot |
 
 
+## Seed
+The seed data consists of 5 doctors and 3 patients. The doctors hours have been set between 8am to 5pm on weekdays, 8am to 12pm on Saturday and Sunday off.
+
 
 
