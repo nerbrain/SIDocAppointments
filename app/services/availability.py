@@ -5,13 +5,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.core.timezone import clinic_tz
 from app.exceptions import NotFoundError
 from app.models import Appointment, AppointmentStatus, Doctor, WorkingHours
 from app.services.slots import generate_slots
-
-
-def clinic_tz() -> ZoneInfo:
-    return ZoneInfo(settings.clinic_timezone)
 
 
 async def get_available_slots(
