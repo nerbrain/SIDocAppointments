@@ -96,3 +96,63 @@ async def create_appointment(
     await save_or_conflict(db)
     await db.refresh(appointment)  # load server defaults (created_at, updated_at, status)
     return appointment
+
+async def get_appointment_for_update(db: AsyncSession, appointment_id: int) -> Appointment:
+    """Load an appointment and lock its row until the transaction ends."""
+    appointment = await db.get(Appointment, appointment_id, with_for_update=True)
+    if appointment is None:
+        raise NotFoundError(f"Appointment {appointment_id} not found.", code="appointment_not_found")
+    return appointment
+
+async def cancel_appointment(
+    db: AsyncSession, appointment_id: int, reason: str, now: datetime | None = None
+) -> Appointment:
+    now = now or now_in_clinic()
+    appointment = await get_appointment_for_update(db, appointment_id)
+
+    if appointment.status == AppointmentStatus.CANCELLED:
+        raise ConflictError("This appointment is already cancelled.", code="already_cancelled")
+
+    if appointment.start_time <= now:
+        raise UnprocessableError(
+            "Cannot cancel an appointment that has already started or passed.",
+            code="appointment_in_past",
+        )
+
+    appointment.status = AppointmentStatus.CANCELLED
+    appointment.cancel_reason = reason
+    appointment.cancelled_at = now
+    await db.commit()
+    await db.refresh(appointment)
+    return appointment
+
+async def reschedule_appointment(
+    db: AsyncSession, appointment_id: int, new_start: datetime, now: datetime | None = None
+) -> Appointment:
+    now = now or now_in_clinic()
+    appointment = await get_appointment_for_update(db, appointment_id)
+
+    if appointment.status == AppointmentStatus.CANCELLED:
+        raise ConflictError(
+            "Cannot reschedule a cancelled appointment.", code="appointment_cancelled"
+        )
+
+    if appointment.start_time <= now:
+        raise UnprocessableError(
+            "Cannot reschedule an appointment that has already started or passed.",
+            code="appointment_in_past",
+        )
+
+    # Must come before validate_slot, otherwise the appointment's own slot reads as "taken"
+    if to_clinic_time(new_start) == appointment.start_time:
+        raise UnprocessableError(
+            "The new slot is the same as the current one.", code="same_slot"
+        )
+
+    start = await validate_slot(db, appointment.doctor_id, new_start, now)
+
+    appointment.start_time = start
+    appointment.end_time = start + slot_length()
+    await save_or_conflict(db)
+    await db.refresh(appointment)
+    return appointment
