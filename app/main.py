@@ -3,13 +3,19 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.routes import doctors
 from app.db.session import get_db
+from app.exceptions import register_exception_handlers
 
 app = FastAPI(
     title="SIDocAppointments API",
     description="Clinic booking API: doctors, availability and appointments.",
     version="0.1.0",
 )
+
+# Attaching exception handlers to app
+register_exception_handlers(app)
+app.include_router(doctors.router)
 
 
 @app.get("/health", tags=["health"])
