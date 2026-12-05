@@ -1,6 +1,6 @@
-LABEL authors="malikibrahim"
-
 FROM python:3.12-slim
+
+LABEL authors="malikibrahim"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
