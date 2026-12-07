@@ -18,7 +18,7 @@ register_exception_handlers(app)
 app.include_router(doctors.router)
 app.include_router(appointments.router)
 
-
+#Health
 @app.get("/health", tags=["health"])
 async def health(db: AsyncSession = Depends(get_db)):
     try:
