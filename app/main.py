@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.routes import doctors, appointments
+from app.api.routes import doctors, appointments, patients
 from app.db.session import get_db
 from app.exceptions import register_exception_handlers
 
@@ -17,6 +17,7 @@ app = FastAPI(
 register_exception_handlers(app)
 app.include_router(doctors.router)
 app.include_router(appointments.router)
+app.include_router(patients.router)
 
 #Health
 @app.get("/health", tags=["health"])

@@ -8,5 +8,6 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://clinic:clinic@localhost:5432/clinic"
     clinic_timezone: str = "Africa/Nairobi"
     slot_minutes: int = 30
+    min_booking_notice_minutes: int = 60
 
 settings = Settings()

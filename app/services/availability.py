@@ -1,11 +1,10 @@
 from datetime import date, datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.timezone import clinic_tz
+from app.core.timezone import clinic_tz, now_in_clinic
 from app.exceptions import NotFoundError
 from app.models import Appointment, AppointmentStatus, Doctor, WorkingHours
 from app.services.slots import generate_slots
@@ -41,5 +40,6 @@ async def get_available_slots(
         )
     )
 
-    now = now or datetime.now(tz)
-    return [s for s in candidates if s not in booked and s > now]
+    now = now or now_in_clinic()
+    earliest = now + timedelta(minutes=settings.min_booking_notice_minutes)
+    return [s for s in candidates if s not in booked and s >= earliest]
