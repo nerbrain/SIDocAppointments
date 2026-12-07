@@ -162,12 +162,28 @@ async def test_availability_empty_on_sunday(db):
     assert await get_available_slots(db, 1, SUNDAY) == []
 
 
-async def test_availability_today_hides_started_slots(db):
-    free = await get_available_slots(db, 1, MONDAY, now=at(MONDAY, 12, 10))
-    assert free[0] == at(MONDAY, 12, 30)
-    assert len(free) == 7  # 12:30 … 15:30
-
-
 async def test_availability_unknown_doctor(db):
     with pytest.raises(NotFoundError):
         await get_available_slots(db, 99, MONDAY)
+
+async def test_availability_today_hides_slots_within_notice(db):
+    free = await get_available_slots(db, 1, MONDAY, now=at(MONDAY, 12, 10))
+    assert free[0] == at(MONDAY, 13, 30)
+    assert len(free) == 5  # 13:30 … 15:30
+
+async def test_rejects_booking_within_one_hour(db):
+    with pytest.raises(UnprocessableError) as exc:
+        await book(db, at(MONDAY, 9), now=at(MONDAY, 8, 30))
+    assert exc.value.code == "too_soon"
+
+
+async def test_allows_booking_exactly_one_hour_ahead(db):
+    appt = await book(db, at(MONDAY, 9), now=at(MONDAY, 8))
+    assert appt.start_time == at(MONDAY, 9)
+
+
+async def test_reschedule_within_one_hour_rejected(db):
+    appt = await book(db, at(MONDAY, 11), now=at(MONDAY, 7))
+    with pytest.raises(UnprocessableError) as exc:
+        await reschedule_appointment(db, appt.id, at(MONDAY, 9), now=at(MONDAY, 8, 30))
+    assert exc.value.code == "too_soon"
