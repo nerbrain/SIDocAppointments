@@ -35,7 +35,15 @@ async def validate_slot(
     if start <= now:
         raise UnprocessableError("Cannot book a slot in the past.", code="slot_in_past")
 
-    # 3. Must fit inside the doctor's working hours for that weekday
+    # 3. Must be at least the minimum notice ahead
+    notice = timedelta(minutes=settings.min_booking_notice_minutes)
+    if start < now + notice:
+        raise UnprocessableError(
+            f"Appointments must be booked at least {settings.min_booking_notice_minutes} minutes in advance.",
+            code="too_soon",
+        )
+
+    # 4. Must fit inside the doctor's working hours for that weekday
     hours = await db.scalar(
         select(WorkingHours).where(
             WorkingHours.doctor_id == doctor_id,
@@ -52,7 +60,7 @@ async def validate_slot(
             code="outside_working_hours",
         )
 
-    # 4. Must not already be booked
+    # 5. Must not already be booked
     taken = await db.scalar(
         select(Appointment.id).where(
             Appointment.doctor_id == doctor_id,
