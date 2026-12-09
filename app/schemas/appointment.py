@@ -11,8 +11,8 @@ CancelReason = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 
 
 class AppointmentCreate(BaseModel):
-    doctor_id: int = Field(gt=0)
-    patient_id: int = Field(gt=0)
+    doctor_id: int = Field(gt=0, description="ID of the doctor (valid IDs: 1-5)")
+    patient_id: int = Field(gt=0, description="ID of the patient (valid IDs: 1-3)")
     start_time: datetime
 
     model_config = ConfigDict(
@@ -44,10 +44,8 @@ class AppointmentRead(BaseModel):
 
 class AppointmentCancel(BaseModel):
     reason: CancelReason
-
     model_config = ConfigDict(json_schema_extra={"example": {"reason": "Feeling better, no longer needed"}})
 
 class AppointmentReschedule(BaseModel):
     start_time: datetime
-
     model_config = ConfigDict(json_schema_extra={"example": {"start_time": "2026-12-07T11:00:00+03:00"}})
