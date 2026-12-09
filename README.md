@@ -336,7 +336,7 @@ Each job only runs if the one before it passed, so failing tests never reach pro
 ## AI Reflection
 
 ### 1. What did I use AI for across the four sections?
-I used Claude as a pair programmer throughout, working step by step: it proposed the next step and I implemented it myself and committed it, so the history shows real progress.
+I used Claude as a pair programmer throughout, working step by step: it proposed the next step and I implemented it myself and committed it.
 
 - **Section 1 (System design):** talking through the data model, how to stop double bookings, and the trade-offs (computed vs stored slots, rescheduling in place, async vs sync). It also improved my drafts of this README.
 - **Section 2 (API):** writing the code for each step (models, services, routes, schemas), explaining concepts I asked about (schemas vs models, mixins, ORM relationships in async SQLAlchemy, SQLAlchemy drivers), and writing the test suite.
