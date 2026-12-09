@@ -11,8 +11,8 @@ CancelReason = Annotated[str, StringConstraints(strip_whitespace=True, min_lengt
 
 
 class AppointmentCreate(BaseModel):
-    doctor_id: int = Field(gt=0, description="ID of the doctor (valid IDs: 1-5)")
-    patient_id: int = Field(gt=0, description="ID of the patient (valid IDs: 1-3)")
+    doctor_id: int = Field(gt=0)
+    patient_id: int = Field(gt=0)
     start_time: datetime
 
     model_config = ConfigDict(

@@ -13,7 +13,7 @@ router = APIRouter(prefix="/doctors", tags=["doctors"])
 @router.get("/{doctor_id}/availability", response_model=AvailabilityResponse)
 async def doctor_availability(
     db: DbSession,
-    doctor_id: int = Path(alias="Doctors ID", description="The ID of the doctor (valid IDs:1-5)"),
+    doctor_id: int = Path(title="Doctors ID", description="The ID of the doctor (valid IDs:1-5)"),
     day: date = Query(alias="date", description="Date in YYYY-MM-DD format"),
 ):
     step = timedelta(minutes=settings.slot_minutes)
