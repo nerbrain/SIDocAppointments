@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Path
 
 from app.api.deps import DbSession
 from app.core.config import settings
@@ -12,8 +12,8 @@ router = APIRouter(prefix="/doctors", tags=["doctors"])
 
 @router.get("/{doctor_id}/availability", response_model=AvailabilityResponse)
 async def doctor_availability(
-    doctor_id: int,
     db: DbSession,
+    doctor_id: int = Path(alias="Doctors ID", description="The ID of the doctor (valid IDs:1-5)"),
     day: date = Query(alias="date", description="Date in YYYY-MM-DD format"),
 ):
     step = timedelta(minutes=settings.slot_minutes)

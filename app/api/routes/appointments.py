@@ -7,7 +7,10 @@ from app.services.booking import create_appointment, cancel_appointment, resched
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
 
-@router.post("", response_model=AppointmentRead, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=AppointmentRead,
+             status_code=status.HTTP_201_CREATED,
+             description="Creates an appointment for a patient (valid IDs: 1-3) "
+                         "with a doctor (valid IDs: 1-5). Working hours are 08:00 - 16:00")
 async def book_appointment(payload: AppointmentCreate, db: DbSession):
     return await create_appointment(db, payload)
 
